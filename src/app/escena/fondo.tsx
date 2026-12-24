@@ -59,8 +59,9 @@ void main(){
     float lit = wave(center) * hero;
     // Borde de un pixel: puntos redondos que crecen y se achican, sin aparecer de golpe.
     float dotMask = smoothstep(.75, -.75, (d - lit * .46) * cell) * smoothstep(.02, .3, lit);
-    float head = smoothstep(.012, .004, abs(center.x / size.x - progress));
-    color = mix(color, mix(vec3(1.), vec3(.996, .278, .004), head), dotMask);
+    // Naranja lo aprobado, blanco lo que falta.
+    float hecho = step(center.x / size.x, progress);
+    color = mix(color, mix(vec3(1.), vec3(.996, .278, .004), hecho), dotMask);
   }
   gl_FragColor = vec4(color, 1.);
 }`;

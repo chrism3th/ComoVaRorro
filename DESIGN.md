@@ -21,7 +21,7 @@ El avance es una señal. En la portada, la onda va limpia hasta el porcentaje ap
 ## Color
 
 - La página parte en humo negro y termina en humo claro. El cambio ocurre al salir de los paneles.
-- Naranjo solo para lo que pasa ahora: ramos en curso, el punto actual de la onda, el ritmo principal y la acción principal. Encima lleva texto `ink`, nunca blanco.
+- Naranjo solo para el avance y lo que pasa ahora: ramos en curso, la parte aprobada de la onda, el ritmo principal y la acción principal. Encima lleva texto `ink`, nunca blanco.
 - Texto secundario: el mismo blanco o `ink` con opacidad 65% o más.
 
 ## Tipografía
