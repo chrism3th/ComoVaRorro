@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    volumes:
+      - datos:/data
+    restart: unless-stopped
+
+  # HTTPS automático. Sin HTTPS el navegador no guarda la sesión.
+  caddy:
+    image: caddy:2-alpine
+    command: caddy reverse-proxy --from ${DOMAIN:?Falta DOMAIN en .env} --to app:3000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  datos:
+  caddy:

@@ -1,25 +1,345 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: #111111;
+  --color-paper: #ededed;
+  --color-accent: #fe4701;
+  --font-sans: var(--font-overused);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: dark;
+  accent-color: var(--color-accent);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+@layer components {
+  .loader {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow: hidden;
+    /* Si el JavaScript falla, la página igual aparece. */
+    animation: loader-fuera 0s 10s forwards;
+  }
+  .loader[data-fase="abriendo"] {
+    pointer-events: none;
+  }
+  .loader-cortina {
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink);
+  }
+  /* 12 tiras de 44px, fuera de la pantalla hasta que la cortina se corre. */
+  .loader-borde {
+    position: absolute;
+    inset-block: 0;
+    right: 100%;
+    display: flex;
+  }
+  .loader-borde > span {
+    width: 44px;
+    background: radial-gradient(circle, var(--color-ink) var(--r), transparent calc(var(--r) + 0.7px)) 0 0 / 22px 22px;
+  }
+  .loader-centro {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    transition: opacity 0.3s ease-out;
+  }
+  .loader[data-fase="abriendo"] .loader-centro {
+    opacity: 0;
+  }
+  .loader-onda {
+    display: flex;
+    width: min(40rem, 100%);
+    height: 9rem;
+    align-items: center;
+  }
+  .loader-onda > span {
+    flex: 1;
+  }
+  .loader-onda svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  /* La barra de scroll está desde el principio: nada se corre cuando llega el contenido. */
+  html:has(.loader) {
+    overflow-y: scroll;
+  }
+  @keyframes loader-fuera {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  .puntos::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle, rgb(255 255 255 / 0.1) 0.8px, transparent 1px) 0 0 / 6px 6px;
+  }
+
+  .pill {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    padding-inline: 1.1rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+  }
+  .pill:hover {
+    background: #fff;
+    border-color: #fff;
+    color: var(--color-ink);
+  }
+  .pill:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  /* Botón con flecha: al pasar el mouse el círculo se lleva la flecha. */
+  .flecha {
+    padding-left: 0.3rem;
+  }
+  .flecha > svg {
+    width: 2.1rem;
+    height: 2.1rem;
+    flex: none;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--color-ink);
+    padding: 0.55rem;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .flecha:hover > svg {
+    transform: rotate(90deg);
+  }
+  .pill-accent {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  .campo {
+    height: 3rem;
+    border-radius: 0.9rem;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background: rgb(255 255 255 / 0.08);
+    padding-inline: 1rem;
+    color: #fff;
+  }
+  .campo::placeholder {
+    color: rgb(255 255 255 / 0.65);
+  }
+
+  .claro {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .gl .claro {
+    background: transparent;
+  }
+
+  /* Como la malla oficial: 8 niveles, la barra de licenciatura y 3 niveles más. */
+  .malla {
+    display: grid;
+    min-width: 84rem;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) 2.25rem repeat(3, minmax(0, 1fr));
+    /* Más aire entre los ramos y el recuadro de extracurriculares. */
+    grid-template-rows: auto auto repeat(6, minmax(6rem, auto)) 0.25rem repeat(3, minmax(6rem, auto));
+    gap: 0.5rem;
+    padding: 0.5rem;
+    font-size: 0.78rem;
+    letter-spacing: -0.01em;
+  }
+  .malla-vertical {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: sideways-lr;
+  }
+
+  .orbita {
+    height: var(--alto);
+  }
+  .orbita-marco {
+    --ancho: min(27rem, 72vw);
+    position: sticky;
+    top: 0;
+    display: grid;
+    height: 100dvh;
+    place-items: center;
+    overflow: hidden;
+    perspective: 1500px;
+  }
+  .orbita-marco > * {
+    grid-area: 1 / 1;
+  }
+  .orbita-anillo {
+    /* Radio justo para que las tarjetas no se topen. */
+    --radio: calc(var(--ancho) * 0.62 / tan(180deg / var(--total)));
+    width: var(--ancho);
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--radio) * -1)) rotateZ(-5deg) rotateY(var(--giro, 0deg));
+  }
+  .orbita-anillo > li {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    backface-visibility: hidden;
+    transform: rotateY(calc(var(--i) * 360deg / var(--total))) translateZ(var(--radio)) translateY(-50%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+    /* Solo transform y opacity: siguen fluidas aunque la página esté ocupada cargando. */
+    .loader-centro {
+      animation: loader-entra 0.5s ease-out backwards;
+    }
+    .loader-onda > span {
+      animation: loader-ruido calc(1.5s + var(--azar) * 0.4s) ease-in-out calc(var(--azar) * 1.7s - 3s) infinite;
+    }
+    .loader-onda svg {
+      animation: loader-onda 0.9s ease-in-out calc(var(--i) * -0.075s) infinite alternate;
+    }
+    /* Un destello naranjo recorre la onda cuando aparece la señal. */
+    .loader:not([data-fase="buscando"]) .loader-onda svg {
+      animation:
+        loader-onda 0.9s ease-in-out calc(var(--i) * -0.075s) infinite alternate,
+        loader-destello 0.5s calc(var(--i) * 8ms) both;
+    }
+    /* La cortina se va hacia la derecha y su borde se deshace en puntos. */
+    .loader[data-fase="abriendo"] .loader-cortina {
+      transform: translateX(calc(100% + 528px));
+      transition: transform 1s 0.1s cubic-bezier(0.6, 0, 0.3, 1);
+    }
+    @keyframes loader-entra {
+      from {
+        opacity: 0;
+      }
+    }
+    @keyframes loader-ruido {
+      0%,
+      100% {
+        transform: translateY(calc(var(--azar) * 2.6rem));
+      }
+      30% {
+        transform: translateY(calc(var(--azar) * -1.6rem));
+      }
+      55% {
+        transform: translateY(calc(var(--azar) * 1rem));
+      }
+      80% {
+        transform: translateY(calc(var(--azar) * -2.8rem));
+      }
+    }
+    @keyframes loader-onda {
+      from {
+        transform: translateY(-1.5rem);
+      }
+      to {
+        transform: translateY(1.5rem);
+      }
+    }
+    @keyframes loader-destello {
+      40% {
+        color: var(--color-accent);
+      }
+    }
+    /* El nombre espera a que se abra la pantalla. */
+    @media (scripting: enabled) {
+      body:has(.loader:not([data-fase="abriendo"])) .letra {
+        animation-play-state: paused;
+      }
+    }
+    .letra {
+      animation: letra 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(0.4s + var(--i) * 80ms) backwards;
+    }
+    @supports (animation-timeline: scroll()) {
+      .letra > span {
+        display: inline-block;
+        animation: caer linear both;
+        animation-timeline: scroll();
+        animation-range: 0 90vh;
+      }
+    }
+    @keyframes letra {
+      from {
+        transform: translateY(105%);
+      }
+    }
+    @keyframes caer {
+      to {
+        transform: translateY(calc(var(--i) * var(--i) * 1.1%));
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loader-cortina {
+      transition: opacity 0.4s;
+    }
+    .loader[data-fase="abriendo"] .loader-cortina {
+      opacity: 0;
+    }
+    .orbita {
+      height: auto;
+    }
+    .orbita-marco {
+      position: static;
+      display: block;
+      place-items: normal;
+      height: auto;
+      padding: 5rem 1.25rem;
+    }
+    .orbita-anillo {
+      display: flex;
+      width: auto;
+      gap: 1rem;
+      overflow-x: auto;
+      margin-top: 2rem;
+      transform: none;
+    }
+    .orbita-anillo > li {
+      position: static;
+      width: var(--ancho);
+      flex: none;
+      transform: none;
+    }
+  }
 }

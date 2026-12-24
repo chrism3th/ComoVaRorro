@@ -1,0 +1,11 @@
+# Solo entra lo que el build necesita. Nada de .env ni de la base de datos.
+*
+!src
+!public
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!next.config.ts
+!tsconfig.json
+**/*.test.ts
+**/*.test.tsx
